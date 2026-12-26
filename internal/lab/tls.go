@@ -22,19 +22,31 @@ const connLimit = 30 * time.Second
 // not the order of groups: it takes a hybrid group whenever both sides have
 // one. stop closes every connection and returns after all goroutines ended.
 func StartTLS(groups []tls.CurveID, maxVersion uint16) (addr string, stop func(), err error) {
-	if len(groups) == 0 {
-		return "", nil, errors.New("lab: no groups")
-	}
-	cert, err := newCert()
+	config, err := newConfig(groups, maxVersion)
 	if err != nil {
 		return "", nil, err
 	}
-	config := &tls.Config{
+	return serveTLS(config)
+}
+
+// newConfig is a server configuration with a fresh certificate.
+func newConfig(groups []tls.CurveID, maxVersion uint16) (*tls.Config, error) {
+	if len(groups) == 0 {
+		return nil, errors.New("lab: no groups")
+	}
+	cert, err := newCert()
+	if err != nil {
+		return nil, err
+	}
+	return &tls.Config{
 		Certificates:           []tls.Certificate{cert},
 		CurvePreferences:       slices.Clone(groups),
 		MaxVersion:             maxVersion,
 		SessionTicketsDisabled: true,
-	}
+	}, nil
+}
+
+func serveTLS(config *tls.Config) (string, func(), error) {
 	return serve(func(conn net.Conn) {
 		server := tls.Server(conn, config)
 		if server.Handshake() != nil {

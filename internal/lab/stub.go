@@ -145,6 +145,7 @@ func serverHello(random, sessionID, keyShare []byte) []byte {
 type clientHello struct {
 	raw       []byte // every byte that was read, records included
 	sessionID []byte
+	groups    []tls.CurveID // supported_groups
 }
 
 var errNotClientHello = errors.New("lab: not a ClientHello")
@@ -175,5 +176,46 @@ func readClientHello(r io.Reader) (clientHello, error) {
 		return clientHello{}, errNotClientHello
 	}
 	hello.sessionID = message[sessionAt+1 : sessionAt+1+int(message[sessionAt])]
+	hello.groups = offeredGroups(message[sessionAt+1+len(hello.sessionID):])
 	return hello, nil
+}
+
+// offeredGroups reads supported_groups from what follows the session ID in a
+// ClientHello. It returns nothing when that is cut off.
+func offeredGroups(b []byte) []tls.CurveID {
+	// take returns the value behind a length of size bytes.
+	take := func(size int) []byte {
+		if len(b) < size {
+			b = nil
+			return nil
+		}
+		length := 0
+		for _, c := range b[:size] {
+			length = length<<8 | int(c)
+		}
+		if len(b) < size+length {
+			b = nil
+			return nil
+		}
+		value := b[size : size+length]
+		b = b[size+length:]
+		return value
+	}
+	take(2) // cipher_suites
+	take(1) // compression_methods
+	b = take(2)
+	for len(b) >= 2 {
+		number := binary.BigEndian.Uint16(b)
+		b = b[2:]
+		data := take(2)
+		if number != 10 || len(data) < 2 {
+			continue
+		}
+		var groups []tls.CurveID
+		for list := data[2:]; len(list) >= 2; list = list[2:] {
+			groups = append(groups, tls.CurveID(binary.BigEndian.Uint16(list)))
+		}
+		return groups
+	}
+	return nil
 }

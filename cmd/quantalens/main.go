@@ -5,6 +5,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -19,8 +20,11 @@ const usage = `quantalens shows which TLS servers really use post-quantum hybrid
 ` + notice + `
 
 Usage:
+  quantalens scan HOST:PORT... [--timeout 5s] [--concurrency 4] [--json]
   quantalens --version
   quantalens --help
+
+` + authorised + `
 `
 
 func main() {
@@ -34,6 +38,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	switch args[0] {
+	case "scan":
+		return runScan(context.Background(), args[1:], stdout, stderr)
 	case "--version", "-version", "version":
 		fmt.Fprintf(stdout, "quantalens %s\n%s\n", version, notice)
 		return 0

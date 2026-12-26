@@ -40,3 +40,47 @@ Decisions:
   middle of a message, or bytes behind a TLS 1.3 ServerHello in its record are errors.
 - A TLS 1.2 ServerHello is returned with version 0x0303 and group 0.
 - The share length is reported as sent. The prober compares it with the table.
+
+## Q2: prober and classification (2026-12-26): DONE
+
+Acceptance:
+- `make check`: pass.
+- `go test ./internal/probe -run TestClassify -v`: pass. All six classes: hybrid-preferred,
+  hybrid-supported-not-preferred, hybrid-only, classical-only, no-tls13, inconclusive.
+
+Also checked by hand (not part of `make check`):
+- `go test -race -count=5` for `internal/probe`, `internal/lab` and `cmd/quantalens`: pass.
+- Six OpenSSL 3.5.10 servers (Node v24.24.0) on 127.0.0.1, each classified as configured:
+  `X25519MLKEM768/X25519` and `X25519MLKEM768:X25519` hybrid-preferred, `X25519/X25519MLKEM768`
+  hybrid-supported-not-preferred, `SecP256r1MLKEM768:SecP384r1MLKEM1024` hybrid-only,
+  `X25519:prime256v1` classical-only, TLS 1.2 only no-tls13.
+- staticcheck: not run to a result. The installed build cannot load the Go 1.27 standard library.
+
+Decisions on classification (the plan leaves these open):
+- A TLS 1.3 class needs all three to agree: a proven group, the preference connection and a normal
+  handshake. The one exception is a server with secp521r1 only: the probes do not ask for it, the normal
+  handshake does, and it is classical-only when every probe was refused.
+- A disagreement sets `conflict: true` and the class is inconclusive. A normal handshake that fails after a
+  group was proven is a disagreement. So a stub that sends a valid ServerHello and nothing more has
+  `supported` for that group, but no hybrid class.
+- Only the alerts handshake_failure, protocol_version and insufficient_security, or a TLS 1.2 ServerHello,
+  mean `refused`. Any other alert, a HelloRetryRequest, a closed connection or a timeout mean `unknown`.
+- An unknown group blocks a class only when the class depends on it. classical-only needs every hybrid group
+  refused, hybrid-only needs every classical group refused.
+- A HelloRetryRequest on the preference connection names the preferred group only if that group's own
+  connection proved it.
+- `--concurrency` counts targets. The 8 connections to one target run one after another, to the address the
+  first one reached. `--timeout` is per connection, so a silent host takes up to 8 times that.
+- The certificate signature is the signature algorithm on the server's certificate, not the one used in the
+  handshake.
+
+Known limits, all of which end in inconclusive and never in a wrong class:
+- A server that closes the connection instead of sending an alert for a group it lacks.
+- A server that answers with a HelloRetryRequest that carries only a cookie.
+- A server that prefers secp521r1 over the hybrid groups it has.
+- A server whose certificate or TLS 1.2 cipher suites a default Go client does not accept.
+
+Deviations:
+- `internal/lab` got `StartTLSOrdered`, a real server with a chosen preference (crypto/tls alone always
+  takes hybrid first), and `StartFault`, a front that spoils single group probes.
+- Q2 is above the plan's guide of about 10 files or 30 edits, mostly tests.

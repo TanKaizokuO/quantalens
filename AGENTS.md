@@ -6,10 +6,13 @@ The plan is `../BUILD_PLAN.md` sections 3 and 4. Read the last entry of `docs/bu
 
 ## Commands
 - `make check`: gofmt, go vet, `go test -race -count=1 ./...`. Must pass offline before a phase is done.
-- `go run ./cmd/quantalens --version` and `--help`.
+- `go run ./cmd/quantalens scan HOST:PORT...`: see `scan --help`. Only loopback lab servers here.
+- `go test ./internal/wire -fuzz=FuzzParseServerHello -fuzztime=30s`: fuzz the parser.
 
 ## Layout
 - `cmd/quantalens/`: the command line.
+- `internal/wire/`: the ClientHello and the parser of the server's first answer.
+- `internal/probe/`: one connection per group, the preference connection, a normal handshake, the class.
 - `internal/lab/`: servers on loopback that the tests start, real ones and hostile ones.
 - `docs/build-log.md`: what each phase did, and every deviation from the plan.
 
