@@ -1,0 +1,268 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "quantalens",
+          "version": "0.1.0-dev"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "quantalens:certificate-verification",
+        "value": "off"
+      },
+      {
+        "name": "quantalens:notice",
+        "value": "Experimental. Not audited. Not for production use."
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDSA-SHA256",
+      "name": "ECDSA-SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:SHA256-RSA",
+      "name": "SHA256-RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:X25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "curve25519"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:secp521r1",
+      "name": "secp521r1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "curve": "secp521r1"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:[::1]:8443",
+      "name": "[::1]:8443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "[::1]:8443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantalens:class",
+          "value": "inconclusive"
+        },
+        {
+          "name": "quantalens:conflict",
+          "value": "false"
+        },
+        {
+          "name": "quantalens:reason",
+          "value": "X25519MLKEM768: timeout"
+        },
+        {
+          "name": "quantalens:unknown-group",
+          "value": "X25519MLKEM768"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:old.example:443",
+      "name": "old.example:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cryptoRefArray": [
+            "alg:SHA256-RSA"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "old.example:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantalens:class",
+          "value": "no-tls13"
+        },
+        {
+          "name": "quantalens:conflict",
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:p521.example:443",
+      "name": "p521.example:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "alg:ECDSA-SHA256",
+            "alg:secp521r1"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "p521.example:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantalens:class",
+          "value": "classical-only"
+        },
+        {
+          "name": "quantalens:conflict",
+          "value": "false"
+        },
+        {
+          "name": "quantalens:preferred-group",
+          "value": "secp521r1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:stub.example:443",
+      "name": "stub.example:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "alg:X25519MLKEM768"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "stub.example:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantalens:class",
+          "value": "inconclusive"
+        },
+        {
+          "name": "quantalens:conflict",
+          "value": "true"
+        },
+        {
+          "name": "quantalens:reason",
+          "value": "the probes found X25519MLKEM768, but a normal handshake failed: <eof>"
+        },
+        {
+          "name": "quantalens:unknown-group",
+          "value": "X25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:web.example:443",
+      "name": "web.example:443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cryptoRefArray": [
+            "alg:ECDSA-SHA256",
+            "alg:X25519",
+            "alg:X25519MLKEM768"
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "web.example:443"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "quantalens:class",
+          "value": "hybrid-preferred"
+        },
+        {
+          "name": "quantalens:conflict",
+          "value": "false"
+        },
+        {
+          "name": "quantalens:preferred-group",
+          "value": "X25519MLKEM768"
+        }
+      ]
+    }
+  ]
+}

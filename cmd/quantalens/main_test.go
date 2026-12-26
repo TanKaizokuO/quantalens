@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -46,6 +48,10 @@ func TestUsageErrorsExit2(t *testing.T) {
 		{"scan", "127.0.0.1:1", "--timeout", "0s"},
 		{"scan", "127.0.0.1:1", "--concurrency", "0"},
 		{"scan", "127.0.0.1:1", "--timeout"},
+		{"scan", "127.0.0.1:1", "--cbom"},
+		{"scan", "127.0.0.1:1", "--cbom="},
+		{"scan", "127.0.0.1:1", "--timestamp"},
+		{"scan", "127.0.0.1:1", "127.0.0.1:1", "--cbom", "unused.json"},
 	} {
 		if code, out, errs := exec(t, args...); code != 2 || out != "" || errs == "" {
 			t.Errorf("%v: exit %d, stdout %q, stderr %q", args, code, out, errs)
@@ -97,5 +103,34 @@ func TestScanJSONExit3(t *testing.T) {
 	}
 	if got.Results[0].Class != "hybrid-preferred" || got.Results[1].Class != "inconclusive" {
 		t.Errorf("classes %s and %s", got.Results[0].Class, got.Results[1].Class)
+	}
+}
+
+// The inventory is written for inconclusive targets too, and the exit code of
+// the scan stays. A file that cannot be written is exit 1.
+func TestScanWritesCBOM(t *testing.T) {
+	stub, stop, err := lab.StartStub(lab.Garbage())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(stop)
+	hybrid := server(t)
+	file := filepath.Join(t.TempDir(), "bom.json")
+	if code, out, errs := exec(t, "scan", hybrid, stub, "--cbom", file); code != 3 || errs != "" {
+		t.Fatalf("exit %d: %s%s", code, out, errs)
+	}
+	data, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"specVersion": "1.6"`, `"bom-ref": "tls:` + hybrid + `"`,
+		`"bom-ref": "tls:` + stub + `"`, `"value": "inconclusive"`} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("inventory lacks %s:\n%s", want, data)
+		}
+	}
+	missing := filepath.Join(t.TempDir(), "no", "bom.json")
+	if code, _, errs := exec(t, "scan", hybrid, "--cbom", missing); code != 1 || errs == "" {
+		t.Errorf("exit %d, stderr %q", code, errs)
 	}
 }

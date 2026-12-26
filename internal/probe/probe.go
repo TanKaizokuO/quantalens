@@ -264,12 +264,19 @@ func describe(err error) string {
 	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
 		return "connection closed before an answer"
 	}
+	// A socket error names both ends, and the local port differs on every
+	// connection. Leave the addresses out: equal scans must read the same.
+	message := err.Error()
+	var opErr *net.OpError
+	if errors.As(err, &opErr) && opErr.Err != nil {
+		message = opErr.Op + ": " + opErr.Err.Error()
+	}
 	text := strings.Map(func(r rune) rune {
 		if !unicode.IsPrint(r) {
 			return '?'
 		}
 		return r
-	}, err.Error())
+	}, message)
 	if len(text) > 200 {
 		text = strings.ToValidUTF8(text[:200], "") + "..."
 	}

@@ -84,3 +84,35 @@ Deviations:
 - `internal/lab` got `StartTLSOrdered`, a real server with a chosen preference (crypto/tls alone always
   takes hybrid first), and `StartFault`, a front that spoils single group probes.
 - Q2 is above the plan's guide of about 10 files or 30 edits, mostly tests.
+
+## Q3: CycloneDX CBOM output (2026-12-26): DONE
+
+Acceptance:
+- `make check`: pass.
+- `go test ./internal/cbom`: pass. With `specVersion` taken out of the golden file (tried on a copy), it
+  fails: `missing property 'specVersion'`. `TestSchemaRefusesAMissingRequiredField` keeps that checked for
+  six required fields.
+- `go test ./internal/cbom` in a network namespace without a network (`unshare -rn`): pass.
+
+Schemas (details in `testdata/README.md`): tag `1.6.2` of the CycloneDX specification repository.
+`bom-1.6.schema.json` SHA-256 `18f57f7482593bad9f21b4feed09084640cbeff419d62ad5090c5ceccca5b37d`.
+The plan names cyclonedx.org. On 2026-12-26 `https://cyclonedx.org/schema/spdx.schema.json` returned a
+503 error page with status 200, so all three files come from the repository tag. The cyclonedx.org copies
+of the other two (bom SHA-256 `1ebcb88a2c845ecb6ff7bee7aeabdff9422cb0347f3d6875b241bd444b7e098f`) parse to
+the same content as the tagged files.
+
+Decisions:
+- Test-only dependency: `github.com/santhosh-tekuri/jsonschema/v6` v6.0.3. Its loader is replaced by one
+  that refuses everything, so a reference cannot be fetched.
+- No `serialNumber`: it is random, and equal scans must give equal bytes. `--timestamp` takes no value and
+  adds the current time in UTC.
+- A conflict is carried as `quantalens:class` inconclusive and `quantalens:conflict` true. Groups without an
+  answer are listed as `quantalens:unknown-group`, because `cryptoRefArray` holds only proven ones.
+- A secp521r1-only server gets an asset for that group, shown by the completed handshake.
+- The protocol version is left out for an inconclusive endpoint without a proven group.
+- A target given twice is a usage error with `--cbom`: two assets would share a `bom-ref`.
+- A file that cannot be written is exit 1.
+
+Deviations:
+- `internal/probe` `describe` now leaves addresses out of socket errors. The local port in them changed with
+  every connection, so two scans of an unreachable server differed.

@@ -21,6 +21,7 @@ const usage = `quantalens shows which TLS servers really use post-quantum hybrid
 
 Usage:
   quantalens scan HOST:PORT... [--timeout 5s] [--concurrency 4] [--json]
+                  [--cbom FILE [--timestamp]]
   quantalens --version
   quantalens --help
 
