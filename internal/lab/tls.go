@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"slices"
+	"strconv"
 	"sync"
 	"time"
 )
@@ -22,11 +23,17 @@ const connLimit = 30 * time.Second
 // not the order of groups: it takes a hybrid group whenever both sides have
 // one. stop closes every connection and returns after all goroutines ended.
 func StartTLS(groups []tls.CurveID, maxVersion uint16) (addr string, stop func(), err error) {
+	return StartTLSOn(0, groups, maxVersion)
+}
+
+// StartTLSOn is StartTLS on a chosen port of 127.0.0.1, 0 for a free one, so
+// that a server can be restarted on the address it had.
+func StartTLSOn(port uint16, groups []tls.CurveID, maxVersion uint16) (addr string, stop func(), err error) {
 	config, err := newConfig(groups, maxVersion)
 	if err != nil {
 		return "", nil, err
 	}
-	return serveTLS(config)
+	return serveTLSOn(port, config)
 }
 
 // newConfig is a server configuration with a fresh certificate.
@@ -47,7 +54,11 @@ func newConfig(groups []tls.CurveID, maxVersion uint16) (*tls.Config, error) {
 }
 
 func serveTLS(config *tls.Config) (string, func(), error) {
-	return serve(func(conn net.Conn) {
+	return serveTLSOn(0, config)
+}
+
+func serveTLSOn(port uint16, config *tls.Config) (string, func(), error) {
+	return serveOn(port, func(conn net.Conn) {
 		server := tls.Server(conn, config)
 		if server.Handshake() != nil {
 			return
@@ -60,7 +71,12 @@ func serveTLS(config *tls.Config) (string, func(), error) {
 
 // serve accepts on a free loopback port and runs handle for every connection.
 func serve(handle func(net.Conn)) (string, func(), error) {
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	return serveOn(0, handle)
+}
+
+// serveOn is serve on a chosen port. It only ever listens on 127.0.0.1.
+func serveOn(port uint16, handle func(net.Conn)) (string, func(), error) {
+	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(int(port)))
 	if err != nil {
 		return "", nil, err
 	}

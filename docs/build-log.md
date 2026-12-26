@@ -183,7 +183,8 @@ Still so: if some endpoints remain, the others can all be gone and the gate pass
 Acceptance:
 - `make accuracy`: pass, run in a network namespace with loopback only (`unshare -rn`, `ip link set lo up`,
   `UV_OFFLINE=1`), so neither tool could reach another host. It rewrites `docs/results/accuracy.json` and
-  `docs/accuracy.md` from 15 scenarios, 8 of them broken or hostile servers.
+  `docs/accuracy.md` from 15 scenarios: 9 that complete a handshake, 2 of them behind a hostile front, and 6
+  stubs that never do.
 - `make check`: pass, without sslyze.
 
 Result (group questions, 101 for each tool; correct / wrong / no answer / not reported): QuantaLens
@@ -214,3 +215,26 @@ Decisions:
   holds paths of this machine.
 - `uvx` pins sslyze but not its dependencies. The nassl version that ran is recorded.
 - The plan's stretch goal, the arXiv 2612.05462 lab in Docker, was not done.
+
+## Q6: demo and README (2026-12-26): DONE
+
+Acceptance:
+- `make demo`: exit 0 in a network namespace with loopback only. It names server B as `hybrid-lost` and does
+  not name server A. Output in `docs/results/demo.txt`.
+- `TestDemo` (part of `make check`): the script exits 0 as it is, and 1 when nothing is lost, when the other
+  server is downgraded and when a server does not start.
+- `make check`: pass.
+
+Decisions:
+- `cmd/labserve` is new, outside the plan's layout: the script needs a server process that it can restart on
+  the same port. The server takes a free port the first time and that port again after the restart, because
+  the gate matches endpoints by host and port. `lab.StartTLSOn` was added for it. It listens on 127.0.0.1 only.
+- `DEMO_DOWNGRADE` and `DEMO_GROUPS` exist so that the test can make the demo fail.
+- The README quotes the accuracy table and the demo output. `TestReadmeQuotesTheResults` compares both with
+  the committed files.
+- The statements about sbom-tools and pqvet are those of plan section 2 (read on 2026-12-24). Neither was run,
+  and they were not read again.
+- No CI workflow: it is optional, and the repository has no remote.
+
+Not done: the fuzz run of Q1 was not repeated (the parser did not change). No server other than the lab's was
+scanned.

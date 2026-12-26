@@ -159,3 +159,34 @@ func TestReportMatchesResults(t *testing.T) {
 		}
 	}
 }
+
+// The numbers and the demo output in the README are those of committed files.
+func TestReadmeQuotesTheResults(t *testing.T) {
+	read := func(name string) string {
+		data, err := os.ReadFile("../../" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(data)
+	}
+	readme, report := read("README.md"), read(reportFile)
+	rows := 0
+	for line := range strings.SplitSeq(readme, "\n") {
+		for _, set := range []string{"| working |", "| broken and hostile |", "| all |"} {
+			if strings.HasPrefix(line, set) {
+				rows++
+				if !strings.Contains(report, line+"\n") {
+					t.Errorf("not in %s: %s", reportFile, line)
+				}
+			}
+		}
+	}
+	if rows != 6 {
+		t.Errorf("%d rows of the accuracy table in the README, want 6", rows)
+	}
+	_, block, found := strings.Cut(readme, "```text\n")
+	block, _, closed := strings.Cut(block, "\n```")
+	if !found || !closed || !strings.Contains(read("docs/results/demo.txt"), block) {
+		t.Error("the demo output in the README is not that of docs/results/demo.txt")
+	}
+}
