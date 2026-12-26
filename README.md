@@ -144,3 +144,7 @@ ServerHello, not on a finished handshake. Read [docs/limitations.md](docs/limita
 result.
 
 MIT license.
+
+## License
+
+[MIT](LICENSE).
