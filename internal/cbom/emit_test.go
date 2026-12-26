@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -237,7 +238,31 @@ func TestScansAreReproducible(t *testing.T) {
 	if !bytes.Equal(first, second) {
 		t.Errorf("two scans differ:\n%s\n%s", first, second)
 	}
+	// Equal bytes mean little if no server was reached.
+	for _, want := range []probe.Class{probe.HybridPreferred, probe.NoTLS13, probe.Inconclusive} {
+		if !bytes.Contains(first, []byte(`"value": "`+string(want)+`"`)) {
+			t.Errorf("no endpoint is %s:\n%s", want, first)
+		}
+	}
 	if err := schema(t).Validate(parse(t, first)); err != nil {
 		t.Error(err)
+	}
+}
+
+// The fixtures of the diff are meant to be real CycloneDX.
+func TestDiffFixturesAreValid(t *testing.T) {
+	files, err := filepath.Glob(testdata + "diff/*.json")
+	if err != nil || len(files) == 0 {
+		t.Fatal("no fixtures", err)
+	}
+	compiled := schema(t)
+	for _, name := range files {
+		data, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := compiled.Validate(parse(t, data)); err != nil {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }

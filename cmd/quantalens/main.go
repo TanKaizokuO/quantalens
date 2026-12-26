@@ -22,6 +22,7 @@ const usage = `quantalens shows which TLS servers really use post-quantum hybrid
 Usage:
   quantalens scan HOST:PORT... [--timeout 5s] [--concurrency 4] [--json]
                   [--cbom FILE [--timestamp]]
+  quantalens diff OLD NEW [--fail-on regression|any|none] [--json]
   quantalens --version
   quantalens --help
 
@@ -41,6 +42,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "scan":
 		return runScan(context.Background(), args[1:], stdout, stderr)
+	case "diff":
+		return runDiff(args[1:], stdout, stderr)
 	case "--version", "-version", "version":
 		fmt.Fprintf(stdout, "quantalens %s\n%s\n", version, notice)
 		return 0

@@ -116,3 +116,47 @@ Decisions:
 Deviations:
 - `internal/probe` `describe` now leaves addresses out of socket errors. The local port in them changed with
   every connection, so two scans of an unreachable server differed.
+
+## Q4: CBOM diff and gate (2026-12-26): DONE
+
+Acceptance:
+- `make check`: pass.
+- `go run ./cmd/quantalens diff testdata/diff/a-old.json testdata/diff/a-new.json; test $? -eq 1`: pass. It
+  names `tls:a.example:443` as `hybrid-lost` and does not mention B.
+- Each of the eight places that report a regression was deleted in turn on a copy. `go test ./internal/diff`
+  failed every time.
+- `make check` from a fresh clone: pass, also in a network namespace that has loopback only
+  (`unshare -rn`, then `ip link set lo up`).
+
+Correction to Q3: the run there in a network namespace had loopback down. `TestScansAreReproducible` passed
+although no server was reached, because it only compared two scans. It now also checks the classes, and it
+passes with loopback up.
+
+Decisions:
+- An endpoint is a component with a `quantalens:class` property. Hybrid support lost means that the endpoint
+  has no proven hybrid group left. Dropping one of several is a change, not a regression.
+- Regressions beyond the plan's list: an inconclusive endpoint that now answers without hybrid; a bom-ref
+  that is still there without its class (counts as became inconclusive); an inconclusive endpoint that had a
+  proven hybrid group and has none now.
+- An endpoint that is inconclusive in both files is a note, so the default gate passes it. It is never silent.
+- `--fail-on any` fails on every difference, a removed endpoint too.
+- CBOMs from other tools: their assets have no quantalens endpoint, whatever `evidence` or bom-refs they
+  carry, so the two files are compared by algorithm name as a whole, and the output says that this is weaker.
+  A name with `mlkem` or `kyber` in it that is gone is a regression. Case, `-` and `_` do not matter. The same
+  comparison runs when one of our files holds an algorithm that no endpoint refers to.
+- Refused with exit 2: more than 10 MiB, not JSON, a name twice in an object, a bom-ref twice anywhere, a
+  CycloneDX version other than 1.6, no endpoint and no algorithm, a dangling `cryptoRefArray` entry, an unknown
+  class, and a class that contradicts the listed groups. 1.7 is refused because it moves the references of
+  a protocol to another field, which this loader does not read.
+- Printed texts from a file lose every control and formatting character and are cut at 500 characters.
+- The diff reads with `encoding/json/v2`: names are case sensitive and duplicates are errors.
+
+Known limits:
+- A new inventory in which every endpoint is gone, but which still holds an algorithm, passes the default
+  gate with a note for each endpoint. The plan says that a removed endpoint is no regression.
+- Name comparison does not see a loss on one server while another still lists the name, nor a tool that
+  lists a hybrid group as two separate algorithms losing only the classical half.
+- No file written by another tool was tried. The fixtures for that case are written by hand.
+
+Deviations:
+- Q4 is above the plan's guide of about 10 files or 30 edits, mostly fixtures and tests.
