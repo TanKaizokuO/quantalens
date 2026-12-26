@@ -143,6 +143,13 @@ Lab servers on loopback only, one TLS implementation, six groups, TLS over TCP. 
 ServerHello, not on a finished handshake. Read [docs/limitations.md](docs/limitations.md) before you rely on a
 result.
 
+## Future work
+
+- **Real servers.** Test the scanner on servers outside the lab, only on hosts we own or have written
+  permission to test. So far it has only been tried on local lab servers.
+- **Proof from a finished handshake.** Complete a handshake for each group before calling it `supported`.
+  Today a server that sends a valid ServerHello and then cannot finish still shows the group as `supported`.
+
 MIT license.
 
 ## License
