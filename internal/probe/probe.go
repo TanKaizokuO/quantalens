@@ -24,6 +24,9 @@ import (
 	"quantalens/internal/wire"
 )
 
+// Version is the version of QuantaLens.
+const Version = "0.1.0-dev"
+
 // Options limit a scan.
 type Options struct {
 	Timeout     time.Duration // for each connection, dial included
@@ -166,9 +169,22 @@ func (s *scanner) exchange(ctx context.Context, offer, shares []uint16) (wire.Re
 	// The deadline covers the time limit. This covers a cancelled scan.
 	defer context.AfterFunc(ctx, func() { _ = conn.Close() })()
 	if _, err := conn.Write(hello); err != nil {
-		return nil, err
+		return nil, ended(ctx, err)
 	}
-	return wire.ReadResponse(conn)
+	response, err := wire.ReadResponse(conn)
+	if err != nil {
+		return nil, ended(ctx, err)
+	}
+	return response, nil
+}
+
+// ended replaces the error of a connection that was closed because ctx ended
+// with the reason why it ended.
+func ended(ctx context.Context, err error) error {
+	if errors.Is(err, net.ErrClosed) && ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return err
 }
 
 // refusals are the alerts with which a server says that it will not use what
@@ -261,6 +277,8 @@ func describe(err error) string {
 	switch {
 	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &netErr) && netErr.Timeout():
 		return "timeout"
+	case errors.Is(err, context.Canceled):
+		return "cancelled"
 	case errors.Is(err, io.EOF), errors.Is(err, io.ErrUnexpectedEOF):
 		return "connection closed before an answer"
 	}

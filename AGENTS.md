@@ -6,6 +6,8 @@ The plan is `../BUILD_PLAN.md` sections 3 and 4. Read the last entry of `docs/bu
 
 ## Commands
 - `make check`: gofmt, go vet, `go test -race -count=1 ./...`. Must pass offline before a phase is done.
+- `make accuracy`: QuantaLens and sslyze against the lab servers. Rewrites `docs/results/accuracy.json` and
+  `docs/accuracy.md`. Needs uv. Not part of `make check`.
 - `go run ./cmd/quantalens scan HOST:PORT...`: see `scan --help`. Only loopback lab servers here.
 - `go run ./cmd/quantalens diff OLD NEW`: compare two inventories. Exit 1 when the gate fails, 2 on bad input.
 - `go test ./internal/wire -fuzz=FuzzParseServerHello -fuzztime=30s`: fuzz the parser.
@@ -17,7 +19,9 @@ The plan is `../BUILD_PLAN.md` sections 3 and 4. Read the last entry of `docs/bu
 - `internal/cbom/`: the CycloneDX 1.6 output.
 - `internal/diff/`: loading two inventories, the regression rules, the report.
 - `testdata/`: the CycloneDX schemas, the golden file and the diff fixtures.
-- `internal/lab/`: servers on loopback that the tests start, real ones and hostile ones.
+- `internal/lab/`: servers on loopback that the tests start, real ones and hostile ones, and the labelled
+  scenarios of the accuracy table (`scenarios.go`).
+- `cmd/labbench/`: runs the scenarios, scores the answers and renders `docs/accuracy.md`.
 - `docs/build-log.md`: what each phase did, and every deviation from the plan.
 
 ## Safety rules

@@ -1,0 +1,14 @@
+{
+  "sslyze_version": "7.0.1",
+  "server_scan_results": [
+    {
+      "server_location": {
+        "hostname": "127.0.0.1"
+      },
+      "connectivity_status": "ERROR",
+      "connectivity_error_trace": "sslyze.errors.ServerTlsConfigurationNotSupported: 127.0.0.1:45527 -> \"TLS probing failed: could not find a TLS version and cipher suite supported by the server\".",
+      "scan_status": "ERROR_NO_CONNECTIVITY",
+      "scan_result": null
+    }
+  ]
+}

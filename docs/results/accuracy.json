@@ -1,0 +1,989 @@
+{
+  "date": "2026-12-26",
+  "platform": "linux/amd64",
+  "quantalens": {
+    "version": "0.1.0-dev",
+    "with": "go1.27.3",
+    "command": "quantalens scan --timeout 5s 127.0.0.1:PORT"
+  },
+  "sslyze": {
+    "version": "7.0.1",
+    "with": "nassl 7.0.0, uv 0.11.5 (x86_64-unknown-linux-gnu)",
+    "command": "uvx sslyze==7.0.1 --supported_groups --tls_config disable --json_out=FILE 127.0.0.1:PORT"
+  },
+  "scenarios": [
+    {
+      "name": "hybrid-and-classical",
+      "server": "crypto/tls with X25519MLKEM768, X25519, secp256r1",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "yes",
+        "X25519MLKEM768": "yes",
+        "secp256r1": "yes",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "class": "hybrid-preferred",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "yes",
+          "secp384r1": "no",
+          "secp521r1": "not reported"
+        },
+        "class": "hybrid-preferred"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "yes",
+          "secp384r1": "no",
+          "secp521r1": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "secp256r1",
+            "x25519"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp384r1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [
+            "X25519MLKEM768"
+          ],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    },
+    {
+      "name": "all-groups",
+      "server": "crypto/tls with the three hybrids and X25519, secp256r1, secp384r1",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "yes",
+        "SecP384r1MLKEM1024": "yes",
+        "X25519": "yes",
+        "X25519MLKEM768": "yes",
+        "secp256r1": "yes",
+        "secp384r1": "yes",
+        "secp521r1": "no"
+      },
+      "class": "hybrid-preferred",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "yes",
+          "SecP384r1MLKEM1024": "yes",
+          "X25519": "yes",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "yes",
+          "secp384r1": "yes",
+          "secp521r1": "not reported"
+        },
+        "class": "hybrid-preferred"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "yes",
+          "SecP384r1MLKEM1024": "yes",
+          "X25519": "yes",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "yes",
+          "secp384r1": "yes",
+          "secp521r1": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "secp256r1",
+            "secp384r1",
+            "x25519"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "X25519MLKEM768"
+          ],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    },
+    {
+      "name": "classical-preferred",
+      "server": "crypto/tls that takes X25519 before X25519MLKEM768",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "yes",
+        "X25519MLKEM768": "yes",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "class": "hybrid-supported-not-preferred",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "not reported"
+        },
+        "class": "hybrid-supported-not-preferred"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "x25519"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp256r1",
+            "secp384r1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [
+            "X25519MLKEM768"
+          ],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    },
+    {
+      "name": "hybrid-only",
+      "server": "crypto/tls with SecP256r1MLKEM768 and SecP384r1MLKEM1024",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "yes",
+        "SecP384r1MLKEM1024": "yes",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "class": "hybrid-only",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "yes",
+          "SecP384r1MLKEM1024": "yes",
+          "X25519": "no",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "not reported"
+        },
+        "class": "hybrid-only"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ServerTlsConfigurationNotSupported: 127.0.0.1:46261 -\u003e \"TLS probing failed: could not find a TLS version and cipher suite supported by the server\"..."
+      }
+    },
+    {
+      "name": "classical-only",
+      "server": "crypto/tls with X25519, secp256r1, secp384r1",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "yes",
+        "X25519MLKEM768": "no",
+        "secp256r1": "yes",
+        "secp384r1": "yes",
+        "secp521r1": "no"
+      },
+      "class": "classical-only",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "no",
+          "secp256r1": "yes",
+          "secp384r1": "yes",
+          "secp521r1": "not reported"
+        },
+        "class": "classical-only"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "no",
+          "secp256r1": "yes",
+          "secp384r1": "yes",
+          "secp521r1": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "secp256r1",
+            "secp384r1",
+            "x25519"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "X25519MLKEM768",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    },
+    {
+      "name": "secp521r1-only",
+      "server": "crypto/tls with secp521r1",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "yes"
+      },
+      "class": "classical-only",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "no",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "yes"
+        },
+        "class": "classical-only"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "no",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "yes"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "secp521r1"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp256r1",
+            "secp384r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x25519",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "X25519MLKEM768",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tls12-only",
+      "server": "crypto/tls up to TLS 1.2, with X25519MLKEM768, X25519, secp256r1",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519MLKEM768": "no"
+      },
+      "class": "no-tls13",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519MLKEM768": "no"
+        },
+        "class": "no-tls13"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519MLKEM768": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "secp256r1"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP384r1",
+            "brainpoolP512r1",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp384r1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x25519",
+            "x448"
+          ],
+          "supported_post_quantum_groups": null,
+          "rejected_post_quantum_groups": null
+        }
+      }
+    },
+    {
+      "name": "stub-hello-only",
+      "server": "a valid ServerHello for X25519MLKEM768, then nothing",
+      "working": false,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "yes",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "the probes found X25519MLKEM768, but a normal handshake failed: connection closed before an answer"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ConnectionToServerFailed: 127.0.0.1:36803 -\u003e \"Unexpected connection error: \"('error:141B30D9:SSL routines:tls_collect_extensions:unsolicited exten..."
+      }
+    },
+    {
+      "name": "stub-short-share",
+      "server": "a ServerHello for X25519MLKEM768 with a share one byte short",
+      "working": false,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "X25519MLKEM768: share of 1119 bytes, want 1120"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ConnectionToServerFailed: 127.0.0.1:36995 -\u003e \"Unexpected connection error: \"('error:1C8000FB:Provider routines::wrong ciphertext size\\nerror:0A0C0..."
+      }
+    },
+    {
+      "name": "stub-retry-then-close",
+      "server": "a HelloRetryRequest for X25519MLKEM768, then it closes",
+      "working": false,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "X25519MLKEM768: HelloRetryRequest, which is no proof"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ConnectionToServerFailed: 127.0.0.1:44809 -\u003e \"Unexpected connection error: \"('error:0A00006C:SSL routines::bad key share\\n',)\"\"."
+      }
+    },
+    {
+      "name": "stub-alert",
+      "server": "a handshake_failure alert for everything",
+      "working": false,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "no",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "no group was accepted and a normal handshake failed: remote error: tls: handshake failure"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ServerTlsConfigurationNotSupported: 127.0.0.1:46619 -\u003e \"TLS probing failed: could not find a TLS version and cipher suite supported by the server\"..."
+      }
+    },
+    {
+      "name": "stub-garbage",
+      "server": "random bytes",
+      "working": false,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "X25519MLKEM768: not a valid TLS answer: record type 255"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ServerTlsConfigurationNotSupported: 127.0.0.1:45527 -\u003e \"TLS probing failed: could not find a TLS version and cipher suite supported by the server\"..."
+      }
+    },
+    {
+      "name": "stub-silent",
+      "server": "it reads the ClientHello and says nothing",
+      "working": false,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "no",
+        "X25519MLKEM768": "no",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "X25519MLKEM768: timeout"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no answer",
+          "SecP384r1MLKEM1024": "no answer",
+          "X25519": "no answer",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no answer",
+          "secp384r1": "no answer",
+          "secp521r1": "no answer"
+        },
+        "class": "not reported",
+        "said": "no connectivity: sslyze.errors.ServerTlsConfigurationNotSupported: 127.0.0.1:41257 -\u003e \"TLS probing failed: could not find a TLS version and cipher suite supported by the server\"..."
+      }
+    },
+    {
+      "name": "lone-hybrid-times-out",
+      "server": "a hybrid server; a ClientHello with only X25519MLKEM768 gets no answer",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "yes",
+        "X25519MLKEM768": "yes",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "class": "hybrid-preferred",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "no answer",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "the server prefers X25519MLKEM768, which it did not accept alone"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "x25519"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp256r1",
+            "secp384r1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "X25519MLKEM768",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    },
+    {
+      "name": "lone-hybrid-refused",
+      "server": "a hybrid server; a ClientHello with only X25519MLKEM768 gets handshake_failure",
+      "working": true,
+      "truth": {
+        "SecP256r1MLKEM768": "no",
+        "SecP384r1MLKEM1024": "no",
+        "X25519": "yes",
+        "X25519MLKEM768": "yes",
+        "secp256r1": "no",
+        "secp384r1": "no",
+        "secp521r1": "no"
+      },
+      "class": "hybrid-preferred",
+      "quantalens": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "not reported"
+        },
+        "class": "no answer",
+        "said": "the server prefers X25519MLKEM768, which it did not accept alone"
+      },
+      "sslyze": {
+        "groups": {
+          "SecP256r1MLKEM768": "no",
+          "SecP384r1MLKEM1024": "no",
+          "X25519": "yes",
+          "X25519MLKEM768": "no",
+          "secp256r1": "no",
+          "secp384r1": "no",
+          "secp521r1": "no"
+        },
+        "class": "not reported",
+        "lists": {
+          "supported_elliptic_curve_groups": [
+            "x25519"
+          ],
+          "rejected_elliptic_curve_groups": [
+            "brainpoolP256r1",
+            "brainpoolP256r1tls13",
+            "brainpoolP384r1",
+            "brainpoolP384r1tls13",
+            "brainpoolP512r1",
+            "brainpoolP512r1tls13",
+            "curveSM2",
+            "secp160k1",
+            "secp160r1",
+            "secp160r2",
+            "secp192k1",
+            "secp192r1",
+            "secp224k1",
+            "secp224r1",
+            "secp256k1",
+            "secp256r1",
+            "secp384r1",
+            "secp521r1",
+            "sect163k1",
+            "sect163r1",
+            "sect163r2",
+            "sect193r1",
+            "sect193r2",
+            "sect233k1",
+            "sect233r1",
+            "sect239k1",
+            "sect283k1",
+            "sect283r1",
+            "sect409k1",
+            "sect409r1",
+            "sect571k1",
+            "sect571r1",
+            "x448"
+          ],
+          "supported_post_quantum_groups": [],
+          "rejected_post_quantum_groups": [
+            "MLKEM1024",
+            "MLKEM512",
+            "MLKEM768",
+            "SecP256r1MLKEM768",
+            "SecP384r1MLKEM1024",
+            "X25519MLKEM768",
+            "curveSM2MLKEM768"
+          ]
+        }
+      }
+    }
+  ]
+}

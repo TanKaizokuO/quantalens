@@ -1,0 +1,81 @@
+{
+  "sslyze_version": "7.0.1",
+  "server_scan_results": [
+    {
+      "server_location": {
+        "hostname": "127.0.0.1"
+      },
+      "connectivity_status": "COMPLETED",
+      "connectivity_error_trace": null,
+      "scan_status": "COMPLETED",
+      "scan_result": {
+        "supported_groups": {
+          "status": "COMPLETED",
+          "error_reason": null,
+          "error_trace": null,
+          "result": {
+            "supported_elliptic_curve_groups": [
+              "secp256r1",
+              "x25519"
+            ],
+            "rejected_elliptic_curve_groups": [
+              "brainpoolP256r1",
+              "brainpoolP256r1tls13",
+              "brainpoolP384r1",
+              "brainpoolP384r1tls13",
+              "brainpoolP512r1",
+              "brainpoolP512r1tls13",
+              "curveSM2",
+              "secp160k1",
+              "secp160r1",
+              "secp160r2",
+              "secp192k1",
+              "secp192r1",
+              "secp224k1",
+              "secp224r1",
+              "secp256k1",
+              "secp384r1",
+              "secp521r1",
+              "sect163k1",
+              "sect163r1",
+              "sect163r2",
+              "sect193r1",
+              "sect193r2",
+              "sect233k1",
+              "sect233r1",
+              "sect239k1",
+              "sect283k1",
+              "sect283r1",
+              "sect409k1",
+              "sect409r1",
+              "sect571k1",
+              "sect571r1",
+              "x448"
+            ],
+            "supports_elliptic_curve_key_exchange": true,
+            "supported_finite_field_dh_groups": [],
+            "rejected_finite_field_dh_groups": [
+              "ffdhe2048",
+              "ffdhe3072",
+              "ffdhe4096",
+              "ffdhe6144",
+              "ffdhe8192"
+            ],
+            "supported_post_quantum_groups": [
+              "X25519MLKEM768"
+            ],
+            "rejected_post_quantum_groups": [
+              "MLKEM1024",
+              "MLKEM512",
+              "MLKEM768",
+              "SecP256r1MLKEM768",
+              "SecP384r1MLKEM1024",
+              "curveSM2MLKEM768"
+            ],
+            "supports_post_quantum_key_exchange": true
+          }
+        }
+      }
+    }
+  ]
+}

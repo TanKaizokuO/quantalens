@@ -1,6 +1,7 @@
 package probe_test
 
 import (
+	"context"
 	"crypto/tls"
 	"slices"
 	"strings"
@@ -239,6 +240,31 @@ func TestParseTarget(t *testing.T) {
 		"a b:443", "http://host:443", "host\x1b:443"} {
 		if _, err := probe.ParseTarget(bad); err == nil {
 			t.Errorf("%q was accepted", bad)
+		}
+	}
+}
+
+// A connection that the scan itself ends, because its time is up or the scan is
+// cancelled, says so. Without that the text depended on which of two timers
+// came first, and equal scans of a silent server did not read the same.
+func TestEndedScanSaysWhy(t *testing.T) {
+	addr := start(t)(lab.StartStub(lab.Hang()))
+	target, err := probe.ParseTarget(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	time.AfterFunc(200*time.Millisecond, cancel)
+	result := probe.Scan(ctx, target, probe.Options{Timeout: time.Minute})
+	if got := result.Groups[0].Detail; got != "cancelled" {
+		t.Errorf("cancelled scan: %q", got)
+	}
+	for range 3 {
+		for _, group := range scan(t, addr, 100*time.Millisecond).Groups {
+			if group.Detail != "timeout" {
+				t.Errorf("%s: %q, want timeout", group.Name, group.Detail)
+			}
 		}
 	}
 }

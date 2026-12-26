@@ -177,3 +177,40 @@ second one asked for a passing gate before; it now asks for that rule as the onl
 checks that the other spelling of a name is not reported as lost.
 
 Still so: if some endpoints remain, the others can all be gone and the gate passes with notes.
+
+## Q5: accuracy table (2026-12-26): DONE
+
+Acceptance:
+- `make accuracy`: pass, run in a network namespace with loopback only (`unshare -rn`, `ip link set lo up`,
+  `UV_OFFLINE=1`), so neither tool could reach another host. It rewrites `docs/results/accuracy.json` and
+  `docs/accuracy.md` from 15 scenarios, 8 of them broken or hostile servers.
+- `make check`: pass, without sslyze.
+
+Result (group questions, 101 for each tool; correct / wrong / no answer / not reported): QuantaLens
+56 / 2 / 30 / 13, sslyze 7.0.1 50 / 2 / 49 / 0. Class questions: QuantaLens 7 / 0 / 8 / 0, sslyze reports none.
+
+Order of work: `internal/lab/scenarios.go` with the labels was written before either tool ran against these
+servers (SHA-256 `15e045628655cd64008d12670438a2d3744041b1672de08ae3d0932a829ce399`, 2026-12-26 10:17 IST), and
+a plain Go client agreed with every label. One comment in that file was corrected afterwards. No label and no
+server changed.
+
+QuantaLens mistakes found:
+- **Fixed:** a connection that ran into its time limit could report `read: use of closed network connection`
+  in place of `timeout`, depending on which of two timers came first. Equal scans of a silent server then gave
+  different CBOMs. `TestEndedScanSaysWhy` failed before the fix. No class or status was affected. The table is
+  from a run after the fix.
+- **Wrong answer, by design, not changed:** `stub-hello-only` shows X25519MLKEM768 as `supported` although no
+  handshake can finish. `supported` is defined on the ServerHello. The class is inconclusive.
+- **Wrong answer, not changed:** `lone-hybrid-refused` shows X25519MLKEM768 as `refused` although the server
+  takes it among other groups. The class is inconclusive.
+
+Decisions:
+- Questions: seven groups (the six that are probed and secp521r1, which is not) and the class. secp521r1 is
+  asked everywhere it can be, which shows what QuantaLens does not report.
+- sslyze runs with `--tls_config disable`, which the plan does not name: without it, sslyze queues the other
+  scan commands of its default profile. A null post-quantum list counts as `no`.
+- sslyze counts a timeout as a rejected group. That is how `lone-hybrid-times-out` gets a `no`.
+- Only sslyze's group lists, its status and the last line of its error are kept in the results. Its full output
+  holds paths of this machine.
+- `uvx` pins sslyze but not its dependencies. The nassl version that ran is recorded.
+- The plan's stretch goal, the arXiv 2612.05462 lab in Docker, was not done.

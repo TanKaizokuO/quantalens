@@ -3,7 +3,7 @@
 export GOTOOLCHAIN = go1.27.3
 OFFLINE = GOPROXY=off GOFLAGS=-mod=readonly
 
-.PHONY: setup check
+.PHONY: setup check accuracy
 
 # Needs the network once. Everything after this runs offline.
 setup:
@@ -14,3 +14,8 @@ check:
 	  if [ -n "$$files" ]; then echo "gofmt needed: $$files"; exit 1; fi
 	$(OFFLINE) go vet ./...
 	$(OFFLINE) go test -race -count=1 ./...
+
+# Runs both scanners against the lab servers and rewrites docs/accuracy.md.
+# Needs uv. The first run fetches sslyze, which is used for this table only.
+accuracy:
+	$(OFFLINE) go run ./cmd/labbench $(ARGS)

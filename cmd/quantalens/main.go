@@ -9,10 +9,12 @@ import (
 	"fmt"
 	"io"
 	"os"
+
+	"quantalens/internal/probe"
 )
 
 const (
-	version = "0.1.0-dev"
+	version = probe.Version
 	notice  = "Experimental. Not audited. Not for production use."
 )
 
