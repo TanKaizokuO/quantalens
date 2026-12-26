@@ -192,13 +192,39 @@ func TestEndpointWithoutClassIsInconclusive(t *testing.T) {
 func TestOtherToolAsNewFile(t *testing.T) {
 	older := mustParse(t, doc(algorithm(hybrid), algorithm(classical), protocol(refA, "hybrid-preferred", hybrid, classical)))
 	lost := Compare(older, mustParse(t, doc(algorithm(classical), protocol("uuid-1", "", classical))))
-	if got := regressions(lost); !slices.Equal(got, []string{"pq-name-lost "}) || lost.Weaker == "" {
+	want := []string{"no-endpoints-left ", "pq-name-lost "}
+	if got := regressions(lost); !slices.Equal(got, want) || lost.Weaker == "" {
 		t.Errorf("%q %+v", lost.Weaker, lost.Findings)
 	}
-	// Spelling does not matter.
+	// Spelling does not matter: the name is not reported as lost. The gate still
+	// fails, because the new file has no endpoint at all.
 	kept := Compare(older, mustParse(t, doc(algorithm("x25519_mlkem768"), algorithm(classical))))
-	if kept.Fails(FailOnRegression) || kept.Weaker == "" {
+	if got := regressions(kept); !slices.Equal(got, []string{"no-endpoints-left "}) || kept.Weaker == "" {
 		t.Errorf("%q %+v", kept.Weaker, kept.Findings)
+	}
+}
+
+// A scan that wrote no endpoint is broken, not a pass, even though the
+// algorithms are still listed. One removed endpoint among others is a note.
+func TestNoEndpointsLeftFails(t *testing.T) {
+	const refB = "tls:b.example:443"
+	algorithms := []string{algorithm(hybrid), algorithm(classical)}
+	a, b := protocol(refA, "hybrid-only", hybrid), protocol(refB, "classical-only", classical)
+	older := mustParse(t, doc(append(slices.Clone(algorithms), a, b)...))
+
+	none := Compare(older, mustParse(t, doc(algorithms...)))
+	if got := regressions(none); !slices.Equal(got, []string{"no-endpoints-left "}) || !none.Fails(FailOnRegression) {
+		t.Errorf("%+v", none.Findings)
+	}
+	for _, ref := range []string{refA, refB} {
+		if !slices.ContainsFunc(none.Findings, func(f Finding) bool {
+			return f.Rule == EndpointRemoved && f.Endpoint == ref
+		}) {
+			t.Errorf("%s is not reported: %+v", ref, none.Findings)
+		}
+	}
+	if one := Compare(older, mustParse(t, doc(append(slices.Clone(algorithms), a)...))); one.Fails(FailOnRegression) {
+		t.Errorf("one removed endpoint fails: %+v", one.Findings)
 	}
 }
 

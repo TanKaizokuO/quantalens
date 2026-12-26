@@ -160,3 +160,20 @@ Known limits:
 
 Deviations:
 - Q4 is above the plan's guide of about 10 files or 30 edits, mostly fixtures and tests.
+
+## Gate fix after Q4 (2026-12-26): DONE
+
+A new file without any quantalens endpoint passed the default gate as long as the algorithms were still
+listed: every endpoint was only a note. A broken scan looked like a pass. Reproduced with
+`testdata/diff/a-old.json` against a copy without its `tls:` components: exit 0. It is now exit 1.
+
+This replaces the first "Known limits" entry of Q4. The rule now: when the old file has endpoints and the new
+file has none, the gate fails with `no-endpoints-left`, and each endpoint is still listed as removed. A
+removed endpoint while others remain is still a note. This also holds when the new file is from another tool.
+
+Tests: `TestNoEndpointsLeftFails` is new and failed before the fix. Both cases of `TestOtherToolAsNewFile`
+have a new file without endpoints. Their exact lists of regressions now include `no-endpoints-left`. The
+second one asked for a passing gate before; it now asks for that rule as the only regression, so it still
+checks that the other spelling of a name is not reported as lost.
+
+Still so: if some endpoints remain, the others can all be gone and the gate passes with notes.

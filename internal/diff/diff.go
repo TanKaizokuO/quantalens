@@ -28,6 +28,7 @@ const (
 	NoHybridAfterUnknown  = "no-hybrid-after-inconclusive"
 	PostQuantumNameLost   = "pq-name-lost"
 	EndpointRemoved       = "endpoint-removed"
+	NoEndpointsLeft       = "no-endpoints-left"
 	EndpointAdded         = "endpoint-added"
 	StillInconclusive     = "still-inconclusive"
 	ClassChanged          = "class-changed"
@@ -81,6 +82,7 @@ func (r *Report) add(severity Severity, rule, ref, format string, args ...any) {
 // Compare says what differs between an older and a newer inventory.
 func Compare(older, newer Inventory) Report {
 	var report Report
+	removed := 0
 	for _, ref := range slices.Sorted(maps.Keys(older.endpoints)) {
 		before := older.endpoints[ref]
 		after, ok := newer.endpoints[ref]
@@ -91,8 +93,15 @@ func Compare(older, newer Inventory) Report {
 			report.add(Regression, BecameInconclusive, ref,
 				"was %s, and the new file has this bom-ref without a quantalens class", before.class)
 		default:
+			removed++
 			report.add(Note, EndpointRemoved, ref, "not in the new file, it was %s", before.class)
 		}
+	}
+	// One endpoint that is gone may be on purpose. All of them gone, with none
+	// in their place, is what a broken scan looks like.
+	if removed > 0 && len(newer.endpoints) == 0 {
+		report.add(Regression, NoEndpointsLeft, "",
+			"the old file has %d endpoint(s) and the new file has none, so nothing was verified", len(older.endpoints))
 	}
 	for _, ref := range slices.Sorted(maps.Keys(newer.endpoints)) {
 		if _, ok := older.endpoints[ref]; ok {

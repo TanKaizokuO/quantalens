@@ -18,7 +18,8 @@ algorithm name only, which is weaker, and the output says so.
 Regressions: hybrid lost, hybrid no longer preferred, TLS 1.3 lost, endpoint
 became inconclusive, new endpoint without hybrid, inconclusive endpoint that
 now answers without hybrid, post-quantum name lost (name comparison). A removed
-endpoint is reported and is no regression.
+endpoint is reported and is no regression, unless the new file has no endpoint
+at all: then the gate fails.
 
   --fail-on  regression (default), any difference, or none
   --json     write JSON
